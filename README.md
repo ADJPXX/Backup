@@ -44,7 +44,7 @@ Ao iniciar, o programa:
 1. Solicita elevação administrativa se necessário.
 2. Lê `BackupConfig.json` ao lado do executável; se o arquivo não existir, grava nele uma configuração padrão.
 3. Garante a existência de `BackupLog.log` no mesmo diretório.
-4. Verifica as tarefas configuradas. Tarefas inexistentes são criadas no Agendador para iniciar no logon do usuário, com atraso em segundos e nível de execução mais alto. Se algum executável configurado não for encontrado, solicita uma tentativa de restauração de `Documentos\SCRIPTS` a partir de `D:\SCRIPTS` e repete a verificação; o prompt pode continuar aparecendo até todos os executáveis existirem.
+4. Verifica as tarefas configuradas. Tarefas inexistentes são criadas no Agendador para iniciar no logon do usuário, com atraso em segundos e nível de execução mais alto. Se o executável da última tarefa pendente verificada estiver ausente, o programa solicita a restauração de `Documentos\SCRIPTS` a partir de `D:\SCRIPTS` e repete a verificação. A falta de um executável em uma tarefa anterior pode passar sem acionar esse prompt.
 5. Altera três valores de atalho de idioma no Registro do usuário, ativa o esquema de energia `SCHEME_MIN` e desativa os tempos limite de tela e suspensão **na alimentação AC**.
 6. Verifica `E:\` e abre o menu interativo.
 
@@ -123,6 +123,7 @@ Os caminhos abaixo refletem o código atual. `{Documentos}`, `{AppData}`, `{Loca
 | `{AppData}\Battlestate Games\Escape from Tarkov\Settings` | `D:\Backups\Tarkov` | Apenas arquivos `*.ini`. |
 | `{ProgramFilesX86}\MSI Afterburner\Profiles` | `D:\Backups\Afterburner\Profiles` | Cópia recursiva com exclusões configuradas. |
 | Perfis e plugins do RTSS em `{ProgramFilesX86}\RivaTuner Statistics Server` | `D:\Backups\Riva\Profiles` e `D:\Backups\Riva\Plugins` | Cópias recursivas com exclusões configuradas. |
+| `{AppData}\NZXT CAM` | `D:\Backups\NZXT CAM` | Cópia recursiva, incluindo subpastas vazias e respeitando `ExcludedFolders`. |
 | `{perfil}\Downloads\TUDO` | Primeiro `D:\Backups\TUDO`, depois `D:\TUDO` | Tenta fazer uma cópia e, em seguida, move a origem para `D:\TUDO`, mesmo se a primeira cópia reportar falha. |
 | `{perfil}\Videos\Vídeos gravados` | `D:\Vídeos gravados` | Pede confirmação se encontrar ao menos uma subpasta imediata e arquivos com tamanho total maior que zero. Soma todos os arquivos recursivamente; não filtra por extensão de vídeo. |
 
@@ -130,11 +131,13 @@ Para a maioria das cópias recursivas, o código usa `/E /COPY:DAT /R:3 /W:5`: i
 
 ### Backup em nuvem
 
-Para cada nome de `CloudBackupFolders`, a origem é `D:\<nome>` e o destino é `<CloudBackupPath>\<nome>`. O aplicativo verifica se a raiz de nuvem existe e pula as pastas de origem inexistentes. Esse fluxo também usa `robocopy`; não chama uma API de armazenamento em nuvem.
+Para cada nome de `CloudBackupFolders`, a origem é `D:\<nome>` e o destino é `<CloudBackupPath>\<nome>`. O aplicativo verifica se a raiz de nuvem existe e pula as pastas de origem inexistentes. Esse fluxo também usa `robocopy`; não chama uma API de armazenamento em nuvem. Se `Backups` estiver na lista, como na configuração padrão, a cópia local do NZXT CAM é incluída em `<CloudBackupPath>\Backups\NZXT CAM` quando existe.
 
 ## Restauração
 
 A opção 3 copia `D:\Backups\<nome>` de volta para `{Documentos}\<nome>` para as pastas configuradas e inverte a direção para scripts e configurações de aplicativos. Perfis de Counter-Strike, iRacing, Le Mans Ultimate, RaceLab, Tarkov, MSI Afterburner e RTSS são copiados dos destinos `D:\` para os caminhos locais correspondentes.
+
+Para o NZXT CAM, a opção 3 copia `D:\Backups\NZXT CAM` de volta para `{AppData}\NZXT CAM`. Tanto no backup local quanto na restauração, a cópia aplica `ExcludedFolders`. Se a pasta de origem estiver ausente, o programa registra a ausência e segue com os outros itens.
 
 Há duas exceções relevantes:
 

@@ -39,6 +39,8 @@ public static class DriveBackupService
 
             await RivaTunerBackupAsync(log);
 
+            await NzxtCamBackupAsync(log);
+
             await TudoBackupAsync(log);
 
             await VideosBackupAsync(log);
@@ -587,6 +589,40 @@ public static class DriveBackupService
         catch (Exception ex)
         {
             log.AppendLine($"ERRO NA FUNÇÃO \"RivaTunerBackupAsync()\": {ex.Message}");
+        }
+    }
+
+
+    private static async Task NzxtCamBackupAsync(StringBuilder log)
+    {
+        try
+        {
+            if (!Directory.Exists(PathsService.NzxtCamInC))
+            {
+                LogService.AddLog($"A PASTA \"NZXT CAM\" NÃO FOI ENCONTRADA NO CAMINHO: {PathsService.NzxtCamInC}");
+
+                log.AppendLine($"A PASTA \"NZXT CAM\" NÃO FOI ENCONTRADA NO CAMINHO: {PathsService.NzxtCamInC}");
+            }
+
+            else
+            {
+                var nzxtCamStatus = await RobocopyService.CopyAsync($"\"{PathsService.NzxtCamInC}\" \"{PathsService.NzxtCamInD}\" /E /COPY:DAT /XD {PathsService.ExcludedFolders} /R:3 /W:5");
+
+                LogService.AddLog($"NZXT CAM STATUS: {nzxtCamStatus.Item1}");
+
+                log.AppendLine($"NZXT CAM STATUS: {nzxtCamStatus.Item1}");
+
+                if (!string.IsNullOrEmpty(nzxtCamStatus.Item2))
+                {
+                    LogService.AddLog($"NZXT CAM ERRO: {nzxtCamStatus.Item2}");
+
+                    log.AppendLine($"NZXT CAM ERRO: {nzxtCamStatus.Item2}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            log.AppendLine($"ERRO NA FUNÇÃO \"NzxtCamBackupAsync()\": {ex.Message}");
         }
     }
 
