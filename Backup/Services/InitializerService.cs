@@ -55,12 +55,13 @@ public static class InitializerService
                 [
                     "AgileBits.1Password",
                     "Valve.Steam",
+                    "Discord.Discord",
                     "Google.GoogleDrive",
                     "9N0866FS04W8",
                     "Logitech.GHUB",
+                    "NZXT.CAM",
                     "Google.Chrome",
                     "Parsec.Parsec",
-                    "Discord.Discord",
                     "OBSProject.OBSStudio",
                     "Guru3D.Afterburner",
                     "Guru3D.RTSS",
@@ -76,7 +77,7 @@ public static class InitializerService
                     {
                         Name = "AC_Controller",
                         ExecutablePath = @"AC_Controller\AC_Controller.exe",
-                        Delay = 30
+                        Delay = 5
                     },
                     new TaskConfig
                     {
@@ -112,6 +113,12 @@ public static class InitializerService
                     {
                         Name = "iRacingWheelSync",
                         ExecutablePath = @"iRacingWheelSync\iRacingWheelSync.exe",
+                        Delay = 5
+                    },
+                    new TaskConfig
+                    {
+                        Name = "WindowsKeyBlocker",
+                        ExecutablePath = @"WindowsKeyBlocker\WindowsKeyBlocker.exe",
                         Delay = 5
                     }
                 ],
