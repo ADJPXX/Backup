@@ -8,9 +8,15 @@ public static class PathsService
     
     public const string BackupDriveLetter = @"D:\";
 
-    public const string BackupDrive = @"D:\Backups\";
+    public const string BackupDrive = $@"{BackupDriveLetter}Backups\";
 
-    public const string BackupCodes = @"D:\Codigos\";
+    public const string BackupCodes = $@"{BackupDriveLetter}Codigos\";
+
+    private const string VideosProntosPath = $@"{BackupDriveLetter}Vídeos\Vídeos prontos\";
+
+    public const string Cs2Path = $@"{VideosProntosPath}CS 2\";
+
+    public const string RocketLeaguePath =  $@"{VideosProntosPath}Rocket League\";
 
     private static readonly string ExeDirectory = AppDomain.CurrentDomain.BaseDirectory;
     

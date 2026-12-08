@@ -31,6 +31,18 @@ public static class Program
         PowerPlanService.SetMonitorTimeout();
 
         PowerPlanService.SetSleepTimeout();
+
+        ClipboardService.EnableClipboardHistory();
+
+        foreach (var folder in Directory.EnumerateDirectories(PathsService.Cs2Path, "*", SearchOption.AllDirectories))
+        {
+            DirectoryService.SetFolderSort(folder);
+        }
+
+        foreach (var folder in Directory.EnumerateDirectories(PathsService.RocketLeaguePath, "*", SearchOption.AllDirectories))
+        {
+            DirectoryService.SetFolderSort(folder);
+        }
         
         DriveService.DevDriveExists();
 

@@ -100,4 +100,55 @@ public static class DirectoryService
             return $"ERRO NA FUNÇÃO \"CreateDirectories()\": {ex.Message}";
         }
     }
+
+
+    public static bool SetFolderSort(string folderPath)
+    {
+        if (!Directory.Exists(folderPath))
+        {
+            return false;
+        }
+
+        folderPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folderPath));
+
+        var shellType = Type.GetTypeFromProgID("Shell.Application");
+
+        if (shellType is null)
+        {
+            return false;
+        }
+
+        dynamic shell = Activator.CreateInstance(shellType);
+
+        shell.Explore(folderPath);
+
+        for (var attempt = 0; attempt < 30; attempt++)
+        {
+            foreach (dynamic window in shell.Windows())
+            {
+                try
+                {
+                    var currentPath = window.Document.Folder.Self.Path;
+
+                    if (!string.Equals(currentPath, folderPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    window.Document.SortColumns = "prop:-System.ItemDate;";
+
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Erro na função \"SetFolderSort()\": {ex.Message}");
+                    // Explorer might be loading yet.
+                }
+            }
+
+            Thread.Sleep(500);
+        }
+
+        return false;
+    }
 }

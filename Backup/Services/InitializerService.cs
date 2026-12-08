@@ -42,6 +42,21 @@ public static class InitializerService
         {
             File.Create(PathsService.LogPath).Dispose();
         }
+
+        var fileInfo = new FileInfo(PathsService.LogPath);
+
+        var bytes = fileInfo.Length;
+
+        var mb = bytes / Math.Pow(1024, 2);
+
+        if (mb < 5)
+        {
+            return;
+        }
+
+        File.Delete(PathsService.LogPath);
+
+        File.Create(PathsService.LogPath).Dispose();
     }
     
 
