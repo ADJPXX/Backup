@@ -16,8 +16,7 @@ public static class DriveService
                 return true;
             }
 
-            Console.WriteLine(
-                $"Drive \"{PathsService.DevDrive}\" não encontrado, vou abrir a página de criação de drive para você fazer o Dev Drive\nAperte QUALQUER TECLA para abrir a página de criação de drive.");
+            Console.WriteLine($"Drive \"{PathsService.DevDrive}\" não encontrado, vou abrir a página de criação de drive para você fazer o Dev Drive\nAperte QUALQUER TECLA para abrir a página de criação de drive.");
 
             Console.ReadKey();
 
