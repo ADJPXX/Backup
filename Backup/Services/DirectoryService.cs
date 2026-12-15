@@ -102,53 +102,70 @@ public static class DirectoryService
     }
 
 
-    public static bool SetFolderSort(string folderPath)
+    public static void SetFolderSort(string folderPath)
     {
-        if (!Directory.Exists(folderPath))
+        try
         {
-            return false;
-        }
-
-        folderPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folderPath));
-
-        var shellType = Type.GetTypeFromProgID("Shell.Application");
-
-        if (shellType is null)
-        {
-            return false;
-        }
-
-        dynamic shell = Activator.CreateInstance(shellType);
-
-        shell.Explore(folderPath);
-
-        for (var attempt = 0; attempt < 30; attempt++)
-        {
-            foreach (dynamic window in shell.Windows())
+            if (!Directory.Exists(folderPath))
             {
-                try
-                {
-                    var currentPath = window.Document.Folder.Self.Path;
-
-                    if (!string.Equals(currentPath, folderPath, StringComparison.OrdinalIgnoreCase))
-                    {
-                        continue;
-                    }
-
-                    window.Document.SortColumns = "prop:-System.ItemDate;";
-
-                    return true;
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Erro na função \"SetFolderSort()\": {ex.Message}");
-                    // Explorer might be loading yet.
-                }
+                return;
             }
 
-            Thread.Sleep(500);
-        }
+            folderPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folderPath));
 
-        return false;
+            var shellType = Type.GetTypeFromProgID("Shell.Application");
+
+            if (shellType is null)
+            {
+                return;
+            }
+
+            dynamic shell = Activator.CreateInstance(shellType);
+
+            var existingWindowsHandles = new HashSet<long>();
+
+            foreach (dynamic openWindow in shell.Windows())
+            {
+                existingWindowsHandles.Add((long)openWindow.HWND);
+            }
+
+            shell.Explore(folderPath);
+
+            for (var attempt = 0; attempt < 30; attempt++)
+            {
+                foreach (dynamic window in shell.Windows())
+                {
+                    try
+                    {
+                        var currentPath = window.Document.Folder.Self.Path;
+
+                        if (!string.Equals(currentPath, folderPath, StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        window.Document.SortColumns = "prop:-System.ItemDate;";
+
+                        if (!existingWindowsHandles.Contains((long)window.HWND))
+                        {
+                            window.Quit();
+                        }
+
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Erro na função \"SetFolderSort()\": {ex.Message}");
+                        // Explorer might be loading yet.
+                    }
+                }
+
+                Thread.Sleep(500);
+            }
+        }
+        catch(Exception ex)
+        {
+            Console.WriteLine($"ERRO NA FUNÇÃO \"SetFolderSort()\": {ex.Message}");
+        }
     }
 }
