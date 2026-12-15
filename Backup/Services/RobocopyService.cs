@@ -4,11 +4,11 @@ namespace Backup.Services;
 
 public static class RobocopyService
 {
-    public static async Task<(string, string)> CopyAsync(string arguments)
+    public static async Task<(string Message, string StandardError, CopyResult Result)> CopyAsync(string arguments)
     {
         try
         {
-            var backup = Process.Start(new ProcessStartInfo
+            using var backup = Process.Start(new ProcessStartInfo
             {
                 FileName = "robocopy",
                 Arguments = arguments,
@@ -16,19 +16,35 @@ public static class RobocopyService
                 RedirectStandardError = true
             });
 
-            var error = await backup?.StandardError.ReadToEndAsync()!;
+            if (backup is null)
+            {
+                return ("Robocopy não iniciou", "", new CopyResult(null, "Processo ausente."));
+            }
 
-            await backup.WaitForExitAsync();
+            var error = backup?.StandardError.ReadToEndAsync()!;
 
-            var status = RobocopyInterpreter(backup.ExitCode);
+            await backup.WaitForExitAsync()!;
 
-            return (status, error);
+            var exitCode = backup.ExitCode;
+
+            return (RobocopyInterpreter(exitCode), await error, new CopyResult(exitCode, null));
         }
         catch (Exception ex)
         {
             Console.WriteLine($"ERRO NA FUNÇÃO \"CopyAsync()\": {ex.Message}");
-            return (string.Empty, string.Empty);
+
+            return("Falha ao executar o Robocopy", string.Empty, new CopyResult(null, ex.Message));
         }
+    }
+
+
+    public record CopyResult(int? ExitCode, string StartError)
+    {
+        public bool RobocopyReportedSucess => StartError is null && ExitCode is >= 0 and < 8;
+
+        public bool RobocopyReportedFailureToCopy => ExitCode is >= 8 and <= 15;
+
+        public bool RobocopyReportedFailureToStart => ExitCode == 16;
     }
 
 
