@@ -12,7 +12,17 @@ public static class Program
             return;
         }
 
-        // This function needs to be here as the first thing the code will execute since this one loads the mandatory configurations for the program to work properly.
+        var rescuedFolders = await RegeditService.RescueFoldersFromOneDriveAsync();
+
+        await Task.Delay(1500);
+
+        if(rescuedFolders)
+        {
+            WingetService.UninstallOneDrive();
+
+            await Task.Delay(1500);
+        }
+
         InitializerService.ReadJson();
 
         InitializerService.CheckLogFile();
@@ -24,7 +34,9 @@ public static class Program
             await MenuService.MenuTasksAsync();
         }
 
-        LanguageLayoutService.DisableLanguageShortcut();
+        KeyboardService.DisableLanguageShortcut();
+
+        KeyboardService.DisableAbnt();
 
         PowerPlanService.SetPlan();
 
@@ -32,17 +44,7 @@ public static class Program
 
         PowerPlanService.SetSleepTimeout();
 
-        ClipboardService.EnableClipboardHistory();
-
-        foreach (var folder in Directory.EnumerateDirectories(PathsService.Cs2Path, "*", SearchOption.AllDirectories))
-        {
-            DirectoryService.SetFolderSort(folder);
-        }
-
-        foreach (var folder in Directory.EnumerateDirectories(PathsService.RocketLeaguePath, "*", SearchOption.AllDirectories))
-        {
-            DirectoryService.SetFolderSort(folder);
-        }
+        RegeditService.EnableClipboardHistory();
         
         DriveService.DevDriveExists();
 
