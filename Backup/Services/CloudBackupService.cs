@@ -35,18 +35,18 @@ public static class CloudBackupService
                 
                 var cloudStatus = await RobocopyService.CopyAsync($"\"{directory}\" \"{Config.Configs.CloudBackupPath}\\{folderName}\" /E /COPY:DAT /R:3 /W:5");
                 
-                LogService.AddLog($"{folderName} STATUS: {cloudStatus.Item1}");
+                LogService.AddLog($"{folderName} STATUS: {cloudStatus.Message}");
                 
-                log.AppendLine($"{folderName} STATUS: {cloudStatus.Item1}");
+                log.AppendLine($"{folderName} STATUS: {cloudStatus.Message}");
 
-                if (string.IsNullOrEmpty(cloudStatus.Item2))
+                if (string.IsNullOrEmpty(cloudStatus.StandardError))
                 {
                     continue;
                 }
                 
-                LogService.AddLog($"{folderName} ERRO: {cloudStatus.Item2}");
+                LogService.AddLog($"{folderName} ERRO: {cloudStatus.StandardError}");
                 
-                log.AppendLine($"{folderName} ERRO: {cloudStatus.Item2}");
+                log.AppendLine($"{folderName} ERRO: {cloudStatus.StandardError}");
             }
             
             LogService.AddLog("BACKUP NA NUVEM CONCLUIDO");
