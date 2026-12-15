@@ -91,7 +91,7 @@ public static class InitializerService
                     new TaskConfig
                     {
                         Name = "AC_Controller",
-                        ExecutablePath = @"AC_Controller\AC_Controller.exe",
+                        ExecutablePath = "AC_Controller.exe",
                         Delay = 5
                     },
                     new TaskConfig
