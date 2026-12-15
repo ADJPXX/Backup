@@ -19,6 +19,8 @@ public static class PathsService
     public const string RocketLeaguePath =  $@"{VideosProntosPath}Rocket League\";
 
     private static readonly string ExeDirectory = AppDomain.CurrentDomain.BaseDirectory;
+
+    private static readonly string UserPath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     
     public static readonly string JsonPath = Path.Combine(ExeDirectory, "BackupConfig.json");
 
@@ -34,7 +36,7 @@ public static class PathsService
         }
     }
     
-    public static readonly string Documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+    public static readonly string Documents = Path.Combine(UserPath, "Documents");
 
     public static readonly string ScriptsFolderInC = Path.Combine(Documents, "SCRIPTS");
 
