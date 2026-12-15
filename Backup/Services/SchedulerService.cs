@@ -7,7 +7,7 @@ public static class SchedulerService
 {
     public static bool CheckTasks()
     {
-        var taskPathExists = true;
+        var allTasksReady = true;
 
         try
         {
@@ -15,7 +15,7 @@ public static class SchedulerService
 
             foreach (var task in Config.Configs.Tasks)
             {
-                if (!TaskExists(task.Name))
+                if (!TaskExists(task.Name, task.ExecutablePath))
                 {
                     nonExistentTasks.Add(task);
                 }
@@ -28,44 +28,57 @@ public static class SchedulerService
 
             foreach (var task in nonExistentTasks)
             {
-                while (true)
+                try
                 {
-                    taskPathExists = TaskPathExists(task);
-
-                    if (!taskPathExists)
+                    if (!TaskPathExists(task))
                     {
-                        Console.WriteLine($"O caminho da tarefa {task.Name} não existe, caminho: {task.ExecutablePath}\nTAREFA NÃO CRIADA.\n");
+                        Console.WriteLine($"Executável não encontrado: {task.ExecutablePath}");
 
-                        break;
+                        allTasksReady = false;
+
+                        continue;
                     }
 
-                    try
+                    if(!CreateTask(task))
                     {
-                        CreateTask(task);
-
-                        break;
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Não foi possivel criar a tarefa {task.Name}. Erro: {ex.Message}");
+                        allTasksReady = false;
                     }
                 }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Não foi possivel criar a tarefa {task.Name}. Erro: {ex.Message}");
+
+                    allTasksReady = false;
+                }
             }
+
+            return allTasksReady;
         }
         catch (Exception ex)
         {
             Console.WriteLine($"ERRO NA FUNÇÃO \"CheckTasks()\": {ex.Message}");
-        }
 
-        return taskPathExists;
+            return false;
+        }
     }
 
 
-    private static bool TaskExists(string name)
+    private static bool TaskExists(string taskName, string taskExecutablePath)
     {
         using TaskService taskService = new();
 
-        return taskService.GetTask(name) != null;
+        var task = taskService.GetTask(taskName);
+
+        if (task is null)
+        {
+            return false;
+        }
+
+        var execAction = task.Definition.Actions.OfType<ExecAction>().FirstOrDefault();
+
+        var expectedPath = Path.Combine(PathsService.ScriptsFolderInC, taskExecutablePath);
+
+        return execAction is not null && File.Exists(expectedPath) && string.Equals(execAction.Path, expectedPath, StringComparison.OrdinalIgnoreCase);
     }
 
 
@@ -75,7 +88,7 @@ public static class SchedulerService
     }
 
 
-    private static void CreateTask(TaskConfig task)
+    private static bool CreateTask(TaskConfig task)
     {
         try
         {
@@ -119,12 +132,15 @@ public static class SchedulerService
             td.Actions.Add(new ExecAction(Path.Combine(PathsService.ScriptsFolderInC, task.ExecutablePath)));
 
             // Registrar tarefa
-            taskService.RootFolder.RegisterTaskDefinition(task.Name, td, TaskCreation.CreateOrUpdate, null, null,
-                TaskLogonType.InteractiveToken);
+            taskService.RootFolder.RegisterTaskDefinition(task.Name, td, TaskCreation.CreateOrUpdate, null, null, TaskLogonType.InteractiveToken);
+
+            return true;
         }
         catch (Exception ex)
         {
             Console.WriteLine($"ERRO NA FUNÇÃO \"CreateTask()\": {ex.Message}");
+
+            return false;
         }
     }
 }
