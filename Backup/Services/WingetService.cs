@@ -82,14 +82,6 @@ public static class WingetService
     {
         try
         {
-            var uninstall = Process.Start(new ProcessStartInfo
-            {
-                FileName = "winget",
-                Arguments = "uninstall Microsoft.OneDrive"
-            });
-
-            uninstall?.WaitForExit();
-
             foreach (var app in Config.Configs.Apps)
             {
                 var startInfo = Process.Start(new ProcessStartInfo
@@ -110,23 +102,22 @@ public static class WingetService
     }
 
 
-    public static string UpgradePackages()
+    public static void UninstallOneDrive()
     {
         try
         {
-            var startInfo = Process.Start(new ProcessStartInfo
+            var uninstall = Process.Start(new ProcessStartInfo
             {
                 FileName = "winget",
-                Arguments = "upgrade --include-unknown --all"
+                Arguments = "uninstall --id Microsoft.OneDrive --exact --source winget --silent --accept-source-agreements"
             });
 
-            startInfo?.WaitForExit();
-
-            return "APLICATIVOS ATUALIZADOS.";
+            uninstall?.WaitForExit();
         }
         catch (Exception ex)
         {
-            return $"ERRO NA FUNÇÃO \"UpgradePackages()\": {ex.Message}";
+            Console.WriteLine($"ERRO NA FUNÇÃO \"UninstallOneDrive()\": {ex.Message}\n\nAPERTE ENTER PARA CONTINUAR");
+            Console.ReadKey();
         }
     }
 }
