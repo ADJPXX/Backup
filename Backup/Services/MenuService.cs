@@ -9,7 +9,7 @@ public static class MenuService
             while (true)
             {
                 var option = ConsoleService.ReadInt(
-                    "\nDIGITE O QUE QUER FAZER\n[ 0 ]SAIR\n[ 1 ]FAZER BACKUP PARA O DRIVE\n[ 2 ]FAZER BACKUP PARA A NUVEM\n[ 3 ]RESTAURAR BACKUP\n[ 4 ]CRIAR DIRETÓRIO\n[ 5 ]INSTALAR PACOTES\n[ 6 ]ATUALIZAR PACOTES\n[ 7 ]ABRIR LINKS PARA DOWNLOAD DE DRIVERS\nSua opção: ");
+                    "\nDIGITE O QUE QUER FAZER\n[ 0 ]SAIR\n[ 1 ]FAZER BACKUP PARA O DRIVE\n[ 2 ]FAZER BACKUP PARA A NUVEM\n[ 3 ]RESTAURAR BACKUP\n[ 4 ]CRIAR DIRETÓRIO\n[ 5 ]INSTALAR PACOTES\n[ 6 ]ORDENAR PASTAS DO HD\n[ 7 ]ABRIR LINKS PARA DOWNLOAD DE DRIVERS\nSua opção: ");
 
                 Console.Clear();
 
@@ -79,17 +79,14 @@ public static class MenuService
 
                     case 6:
                     {
-                        var wingetExists = WingetService.WingetExists();
-
-                        if (wingetExists)
+                        foreach (var folder in Directory.EnumerateDirectories(PathsService.Cs2Path, "*", SearchOption.AllDirectories))
                         {
-                            var result = WingetService.UpgradePackages();
-
-                            Console.WriteLine(result);
+                            DirectoryService.SetFolderSort(folder);
                         }
-                        else
+
+                        foreach (var folder in Directory.EnumerateDirectories(PathsService.RocketLeaguePath, "*", SearchOption.AllDirectories))
                         {
-                            WingetService.InstallWinget();
+                            DirectoryService.SetFolderSort(folder);
                         }
 
                         break;
@@ -116,9 +113,10 @@ public static class MenuService
     }
 
 
-
     public static async Task MenuTasksAsync()
     {
+        var check = false;
+
         while (true)
         {
             Console.WriteLine("APERTE ENTER PARA RESTAURAR A PASTA \"SCRIPTS\" DO DISCO DE BACKUP E FAZER UMA NOVA TENTATIVA DE CRIAR A TAREFA.");
@@ -131,12 +129,34 @@ public static class MenuService
 
             var taskPathExists = SchedulerService.CheckTasks();
 
-            if (!taskPathExists)
+            if (taskPathExists)
             {
                 continue;
             }
 
-            break;
+            while(true)
+            {
+                var option = ConsoleService.ReadString("S para seguir ao menu, N para restaurar SCRIPTS: ").ToUpperInvariant();
+
+                if (option == "S")
+                {
+                    return;
+                }
+
+                if (option != "N")
+                {
+                    Console.WriteLine("Digite \"S\" ou \"N\"");
+
+                    continue;
+                }
+
+                await RestoreBackupService.ScriptsBackupAsync();
+
+                if(SchedulerService.CheckTasks())
+                {
+                    return;
+                }
+            }
         }
     }
 }
